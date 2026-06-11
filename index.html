@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>홍길순의 미니홈피</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- 고정 메뉴 -->
+    <header id="header">
+        <ul>
+            <li><a href="#">HOME</a></li>
+            <li><a href="#">ABOUT ME</a></li>
+            <li><a href="#">NOTICE</a></li>
+            <li><a href="#">CONTACT</a></li>
+        </ul>
+    </header>
+
+    <!-- 메인 영역 -->
+    <div id="container">
+        <!-- 프로필 -->
+        <div class="profile">
+            <h1>홍길순의 미니홈피</h1>
+            <h2>웹개발자</h2>
+            <img src="images/profile.png" alt="프로필 이미지">
+            <p>
+                안녕하세요? 저는 웹 개발자가 되고 싶은 고등학생입니다.
+                새로운 기술을 배우는 것을 좋아하고 도전하는 것을 즐깁니다.
+            </p>
+            <ul>
+                <li>📧 이메일 : hong@example.com</li>
+                <li>📍 위치 : 서울시 성동구</li>
+                <li>💡 관심 분야 : 디자인, HTML, CSS, JavaScript</li>
+            </ul>
+        </div>
+
+        <!-- 공지사항 + 본문 -->
+        <div class="notice">
+            <div class="table-box">
+                <h3>📢 공지사항</h3>
+                <table>
+                    <tr>
+                        <th>제목</th>
+                        <th>날짜</th>
+                    </tr>
+                    <tr>
+                        <td>1학기 프로젝트 발표 안내</td>
+                        <td>2026-06-01</td>
+                    </tr>
+                    <tr>
+                        <td>팀 회의 일정 변경</td>
+                        <td>2026-05-28</td>
+                    </tr>
+                    <tr>
+                        <td>중간 점검 결과 피드백</td>
+                        <td>2026-05-20</td>
+                    </tr>
+                    <tr>
+                        <td><a href="timetable.html">나만의 시간표 ver1.0</a></td>
+                        <td>2026-05-10</td>
+                    </tr>
+                    <tr>
+                        <td><a href="food.html">급식표</a></td>
+                        <td>2026-06-11</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="content">
+                <p>
+                    저는 이번 프로젝트에서 웹 접근성을 고려한 디자인을 목표로
+                    삼고 있어요. 특히 <span>모든 사람이 쉽게 사용할 수 있는
+                        웹사이트</span>를 만드는 것이 중요하다고 생각합니다.
+                    이를 위해 팀원들과 함께 HMTL, CSS 구조를 고민하며 작업 중입니다.
+                </p>
+            </div>
+
+
+            <div class="meal-box">
+                <h3>오늘의 급식</h3>
+                <pre id="meal-content">급식 정보를 불러오는 중...</pre>
+            </div>
+
+            <script>
+                async function loadMeal() {
+                    const officeCode = "J10";
+                    const schoolCode = "7530591";
+
+                    const today = new Date();
+                    const todayString =
+                        today.getFullYear().toString() +
+                        String(today.getMonth() + 1).padStart(2, '0') +
+                        String(today.getDate()).padStart(2, '0');
+
+                        const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=100&ATPT_OFCDC_SC_CODE=${officeCode}&SD_SCHUL_CODE=${schoolCode}`;
+                    try {
+                        const response = await fetch(url);
+                        const data = await response.json();
+
+                        if (data.mealServiceDietInfo && data.mealServiceDietInfo[1].row.length > 0) {
+                            const mealRow = data.mealServiceDietInfo[1].row[0];
+
+                            const cleanMenu = mealRow.DDISH_NM.replace(/<br\/?>/g, '\n');
+                            const calories = mealRow.CAL_INFO;
+
+                            document.querySelector('#meal-content').textContent =
+                                `${cleanMenu}\n\n[총 칼로리: ${calories}]`;
+                        } else {
+                            document.querySelector('#meal-content').textContent =
+                                '오늘 급식 정보가 없습니다. (주말 또는 공휴일)';
+                        }
+                    } catch (error) {
+                        document.querySelector('#meal-content').textContent =
+                            '급식 정보를 불러오지 못했습니다.';
+
+                        console.error('급식 API 오류:', error);
+                    }
+                }
+
+                document.addEventListener('DOMContentLoaded', loadMeal);
+            </script>
+
+            <footer id="footer">
+                <address>&copy; 2026 성일정보고. All rights reserved.</address>
+            </footer>
+</body>
+
+</html>
